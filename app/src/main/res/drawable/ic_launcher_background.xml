@@ -10,11 +10,12 @@
             <gradient
                 android:type="linear"
                 android:startX="0"
-                android:startY="0"
+                android:startY="108"
                 android:endX="108"
-                android:endY="108"
-                android:startColor="#FF6366F1"
-                android:endColor="#FF8B5CF6" />
+                android:endY="0"
+                android:startColor="#FF0B2D39"
+                android:centerColor="#FF00687A"
+                android:endColor="#FF1CA3B8" />
         </aapt:attr>
     </path>
 </vector>

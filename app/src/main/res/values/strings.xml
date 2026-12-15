@@ -176,4 +176,21 @@
     <string name="media_group_video_desc">Change speed, reverse, merge, crop, mix music, or overlay video.</string>
     <string name="media_group_frames">Frames and Style</string>
     <string name="media_group_frames_desc">Extract still frames or apply image filters.</string>
+
+    <string name="nav_tab_tools">Tools</string>
+    <string name="nav_tab_favorites">Favorites</string>
+    <string name="nav_tab_history">History</string>
+    <string name="favorites_empty_title">No favorite tools yet</string>
+    <string name="favorites_empty_desc">Tap the star on any tool to pin it here for quick access.</string>
+    <string name="favorites_browse_action">Browse tools</string>
+    <string name="home_search_clear">Clear search</string>
+
+    <string name="theme_settings_title">Appearance</string>
+    <string name="theme_settings_button">Appearance settings</string>
+    <string name="theme_mode_label">Theme</string>
+    <string name="theme_mode_system">System</string>
+    <string name="theme_mode_light">Light</string>
+    <string name="theme_mode_dark">Dark</string>
+    <string name="theme_dynamic_color_title">Dynamic color</string>
+    <string name="theme_dynamic_color_desc">Match your device wallpaper palette (Material You)</string>
 </resources>

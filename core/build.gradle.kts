@@ -30,8 +30,6 @@ android {
     }
 
     buildFeatures {
-        viewBinding = true
-        dataBinding = true
         buildConfig = true
         compose = true
     }
@@ -45,11 +43,8 @@ android {
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.exifinterface)
-    implementation(libs.androidx.appcompat)
-    implementation(libs.material)
-    implementation(libs.androidx.constraintlayout)
 
-    // Compose：供 core 内共享的 Compose 工具（如 SwipeBackContainer, FeatureCard）使用
+    // Compose：供 core 内共享的 Compose 组件（如 SwipeBackContainer, FeatureCard, ToolsTopAppBar）使用
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.runtime)
     implementation(libs.androidx.compose.ui)
@@ -58,14 +53,10 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.extended)
 
-    implementation(libs.androidx.navigation.fragment.ktx)
-    implementation(libs.androidx.navigation.ui.ktx)
-
     implementation(libs.androidx.lifecycle.livedata.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.lifecycle.common.java8)
 
-    implementation(libs.androidx.fragment.ktx)
     implementation(libs.androidx.activity.ktx)
 
     implementation(libs.kotlinx.coroutines.android)
@@ -76,7 +67,6 @@ dependencies {
     implementation(libs.okhttp.logging)
     implementation(libs.gson)
 
-    implementation(libs.glide)
     implementation(libs.coil)
 
     implementation(libs.utilcodex)

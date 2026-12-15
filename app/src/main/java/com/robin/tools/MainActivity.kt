@@ -96,6 +96,9 @@ import com.robin.tools.ui.screens.HomeScreen
 import com.robin.tools.ui.screens.ShareEntryScreen
 import com.robin.tools.ui.screens.TaskHistoryScreen
 import com.robin.tools.ui.screens.ToolCategoryScreen
+import com.robin.tools.ui.theme.ThemeConfig
+import com.robin.tools.ui.theme.ThemeMode
+import com.robin.tools.ui.theme.ThemePreferences
 import com.robin.tools.ui.theme.ToolsTheme
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.drop
@@ -114,8 +117,15 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            ToolsTheme {
-                MainNavHost(sharedContent)
+            val themePreferences = remember { ThemePreferences(this) }
+            val themeConfig by themePreferences.config.collectAsState()
+            ToolsTheme(themeConfig = themeConfig) {
+                MainNavHost(
+                    sharedContent = sharedContent,
+                    themeConfig = themeConfig,
+                    onThemeModeChange = themePreferences::setThemeMode,
+                    onDynamicColorChange = themePreferences::setDynamicColor
+                )
             }
         }
     }
@@ -128,7 +138,12 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun MainNavHost(sharedContent: MutableStateFlow<SharedPayload?>) {
+private fun MainNavHost(
+    sharedContent: MutableStateFlow<SharedPayload?>,
+    themeConfig: ThemeConfig,
+    onThemeModeChange: (ThemeMode) -> Unit,
+    onDynamicColorChange: (Boolean) -> Unit
+) {
     val navController = rememberNavController()
     val context = LocalContext.current
     val toolPreferences = remember { ToolPreferences(context) }
@@ -189,6 +204,10 @@ private fun MainNavHost(sharedContent: MutableStateFlow<SharedPayload?>) {
                 HomeScreen(
                     favorites = favorites,
                     recents = recents,
+                    historyViewModel = historyViewModel,
+                    themeConfig = themeConfig,
+                    onThemeModeChange = onThemeModeChange,
+                    onDynamicColorChange = onDynamicColorChange,
                     onCategoryClick = { category ->
                         navController.navigate(AppRoute.ToolCategoryRoute(category.name))
                     },

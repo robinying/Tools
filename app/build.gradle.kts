@@ -82,6 +82,32 @@ android {
         jvmTarget = "17"
     }
 
+    androidResources {
+        localeFilters += listOf("en", "zh", "es", "fr", "it", "pt")
+    }
+
+    packaging {
+        jniLibs {
+            // Compress native .so libraries inside the APK (saves ~40+ MB on disk/download).
+            useLegacyPackaging = true
+        }
+        resources {
+            excludes += setOf(
+                // Unused post-quantum crypto tables pulled in transitively by pdfbox-android (~4 MB).
+                "org/bouncycastle/pqc/**",
+                "org/bouncycastle/x509/**",
+                "META-INF/LICENSE*",
+                "META-INF/NOTICE*",
+                "META-INF/*.version",
+                "META-INF/DEPENDENCIES",
+                "META-INF/AL2.0",
+                "META-INF/LGPL2.1",
+                "DebugProbesKt.bin",
+                "kotlin-tooling-metadata.json"
+            )
+        }
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true

@@ -64,23 +64,14 @@ fun MainScreen(viewModel: ConversionViewModel, onBack: () -> Unit = {}, modifier
         ) {
             when (val state = uiState) {
                 is ConversionState.Idle -> {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        StudioSectionHeader(
-                            eyebrow = stringResource(R.string.ebook_stage_select_eyebrow),
-                            title = stringResource(R.string.ebook_stage_select_title),
-                            description = stringResource(R.string.ebook_stage_select_desc),
-                            accent = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(Modifier.height(Dimension.xl))
-                        EmptyState(
-                            icon = Icons.AutoMirrored.Filled.MenuBook,
-                            title = stringResource(R.string.idle_hint_title),
-                            description = stringResource(R.string.idle_hint_desc),
-                            actionLabel = stringResource(R.string.select_epub),
-                            onAction = { launcher.launch(arrayOf("application/epub+zip")) },
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
+                    EmptyState(
+                        icon = Icons.AutoMirrored.Filled.MenuBook,
+                        title = stringResource(R.string.idle_hint_title),
+                        description = stringResource(R.string.idle_hint_desc),
+                        actionLabel = stringResource(R.string.select_epub),
+                        onAction = { launcher.launch(arrayOf("application/epub+zip")) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
                 is ConversionState.Converting -> {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {

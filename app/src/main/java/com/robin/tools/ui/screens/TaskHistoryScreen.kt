@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,27 +13,34 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.core.content.FileProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.robin.tools.R
 import com.robin.tools.core.ui.Dimension
 import com.robin.tools.core.ui.EmptyState
 import com.robin.tools.core.ui.StudioActionButton
 import com.robin.tools.core.ui.StudioActionStyle
-import com.robin.tools.core.ui.StudioSectionHeader
 import com.robin.tools.core.ui.StudioSurface
 import com.robin.tools.core.ui.StudioSurfaceTone
 import com.robin.tools.core.ui.ToolsTopAppBar
@@ -49,50 +57,65 @@ fun TaskHistoryScreen(
     viewModel: TaskHistoryViewModel,
     onBack: () -> Unit
 ) {
-    val entries by viewModel.entries.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             ToolsTopAppBar(
                 title = stringResource(R.string.history_title),
                 onBack = onBack,
-                backContentDescription = stringResource(R.string.app_back)
+                backContentDescription = stringResource(R.string.app_back),
+                scrollBehavior = scrollBehavior
             )
         }
     ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = Dimension.pageHorizontal, vertical = Dimension.lg),
-            verticalArrangement = Arrangement.spacedBy(Dimension.md)
-        ) {
-            if (entries.isEmpty()) {
-                EmptyState(
-                    icon = Icons.Default.History,
-                    title = stringResource(R.string.history_empty_title),
-                    description = stringResource(R.string.history_empty_desc)
-                )
-            } else {
-                StudioSectionHeader(title = stringResource(R.string.history_title))
-                entries.forEach { entry ->
-                    HistoryCard(
-                        entry = entry,
-                        onOpen = { openOutput(context, entry.outputUri) },
-                        onShare = { shareOutput(context, entry.outputUri) }
-                    )
-                }
-                Spacer(Modifier.height(Dimension.sm))
-                StudioActionButton(
-                    label = stringResource(R.string.history_clear),
-                    onClick = viewModel::clear,
-                    style = StudioActionStyle.DESTRUCTIVE
+        TaskHistoryContent(
+            viewModel = viewModel,
+            contentPadding = innerPadding
+        )
+    }
+}
+
+@Composable
+internal fun TaskHistoryContent(
+    viewModel: TaskHistoryViewModel,
+    contentPadding: PaddingValues = PaddingValues()
+) {
+    val entries by viewModel.entries.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(contentPadding)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = Dimension.pageHorizontal, vertical = Dimension.md),
+        verticalArrangement = Arrangement.spacedBy(Dimension.md)
+    ) {
+        if (entries.isEmpty()) {
+            EmptyState(
+                icon = Icons.Default.History,
+                title = stringResource(R.string.history_empty_title),
+                description = stringResource(R.string.history_empty_desc)
+            )
+        } else {
+            entries.forEach { entry ->
+                HistoryCard(
+                    entry = entry,
+                    onOpen = { openOutput(context, entry.outputUri) },
+                    onShare = { shareOutput(context, entry.outputUri) }
                 )
             }
-            Spacer(Modifier.height(Dimension.lg))
+            Spacer(Modifier.height(Dimension.xs))
+            StudioActionButton(
+                label = stringResource(R.string.history_clear),
+                onClick = viewModel::clear,
+                style = StudioActionStyle.DESTRUCTIVE,
+                icon = Icons.Default.DeleteOutline
+            )
         }
+        Spacer(Modifier.height(Dimension.lg))
     }
 }
 
@@ -102,52 +125,81 @@ private fun HistoryCard(
     onOpen: () -> Unit,
     onShare: () -> Unit
 ) {
+    val colorScheme = MaterialTheme.colorScheme
+    val statusBg = if (entry.isSuccess) {
+        colorScheme.primaryContainer
+    } else {
+        colorScheme.errorContainer
+    }
+    val statusFg = if (entry.isSuccess) {
+        colorScheme.onPrimaryContainer
+    } else {
+        colorScheme.onErrorContainer
+    }
+
     StudioSurface(tone = StudioSurfaceTone.STANDARD) {
-        Row(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.weight(1f)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(Dimension.sm)
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(Dimension.xxs)
+            ) {
                 Text(
                     text = entry.title,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold
                 )
                 entry.detail?.takeIf { it.isNotBlank() }?.let {
                     Text(
                         text = it,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = colorScheme.onSurfaceVariant
                     )
                 }
                 Text(
                     text = formatTime(entry.createdAt),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = colorScheme.onSurfaceVariant
                 )
             }
-            Text(
-                text = stringResource(
-                    if (entry.isSuccess) R.string.history_success else R.string.history_failure
-                ),
-                style = MaterialTheme.typography.labelMedium,
-                color = if (entry.isSuccess) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.error
-                }
-            )
+            Surface(
+                shape = CircleShape,
+                color = statusBg
+            ) {
+                Text(
+                    text = stringResource(
+                        if (entry.isSuccess) R.string.history_success else R.string.history_failure
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = statusFg,
+                    modifier = Modifier.padding(horizontal = Dimension.sm, vertical = Dimension.xs)
+                )
+            }
         }
         if (!entry.outputUri.isNullOrBlank()) {
-            Spacer(Modifier.height(Dimension.sm))
-            StudioActionButton(
-                label = stringResource(R.string.history_open),
-                onClick = onOpen,
-                style = StudioActionStyle.SECONDARY
-            )
-            Spacer(Modifier.height(Dimension.sm))
-            StudioActionButton(
-                label = stringResource(R.string.history_share),
-                onClick = onShare,
-                style = StudioActionStyle.SECONDARY
-            )
+            Spacer(Modifier.height(Dimension.md))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Dimension.sm)
+            ) {
+                StudioActionButton(
+                    label = stringResource(R.string.history_open),
+                    onClick = onOpen,
+                    style = StudioActionStyle.SECONDARY,
+                    icon = Icons.Default.OpenInNew,
+                    modifier = Modifier.weight(1f)
+                )
+                StudioActionButton(
+                    label = stringResource(R.string.history_share),
+                    onClick = onShare,
+                    style = StudioActionStyle.SECONDARY,
+                    icon = Icons.Default.Share,
+                    modifier = Modifier.weight(1f)
+                )
+            }
         }
     }
 }

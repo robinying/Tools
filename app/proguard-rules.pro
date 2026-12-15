@@ -1,44 +1,21 @@
 # Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
 
 # Fix R8 error: Library class android.content.res.XmlResourceParser implements program class org.xmlpull.v1.XmlPullParser
-# This happens when libraries bundle their own XML pull parser. Android framework provides these classes.
 -dontwarn org.xmlpull.v1.**
 -keep class org.xmlpull.** { *; }
 
-# pdfbox-android optionally uses JP2 decoder
+# pdfbox-android optionally uses JP2 decoder and BouncyCastle encryption
 -dontwarn com.gemalto.jp2.JP2Decoder
 -dontwarn com.gemalto.jp2.JP2Encoder
+-dontwarn org.bouncycastle.**
 
 # SLF4J — used by epublib and pdfbox for logging
 -keep class org.slf4j.** { *; }
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
-
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
-
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
-
-# Kotlin Serialization — keep all app code to prevent R8 from breaking
-# Navigation Compose type-safe routes and kotlinx.serialization require
-# original class names, companion objects, and serializer methods intact.
--keepattributes *Annotation*, InnerClasses
+# Kotlin Serialization — keep @Serializable Navigation routes and serializers
+-keepattributes *Annotation*, InnerClasses, Signature
 -dontnote kotlinx.serialization.AnnotationsKt
 
-# Keep all kotlinx.serialization runtime
 -keep class kotlinx.serialization.** { *; }
 -keepclassmembers class kotlinx.serialization.json.** {
     *** Companion;
@@ -46,11 +23,27 @@
 -keepclasseswithmembers class kotlinx.serialization.json.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
-
-# Keep Navigation serialization (InternalNavType subclasses)
 -keep class androidx.navigation.serialization.** { *; }
 
-# Keep all app code — this is a utility app, not a library.
-# R8 obfuscation provides no benefit and breaks kotlinx.serialization.
--keep class com.robin.tools.** { *; }
--keepnames class com.robin.tools.**
+-keep,includedescriptorclasses class com.robin.tools.navigation.** { *; }
+-keepclassmembers class * {
+    @kotlinx.serialization.Serializable <fields>;
+}
+
+# Keep JNI / native bridges
+-keep class org.opencv.** { *; }
+-keep class com.arthenica.ffmpegkit.** { *; }
+-dontwarn com.arthenica.ffmpegkit.**
+
+# Keep Room entities & DAOs
+-keep class com.robin.tools.**Entity { *; }
+-keep class com.robin.tools.**Dao { *; }
+-keep class com.robin.tools.**Database* { *; }
+
+# Keep ViewModels instantiated via reflection
+-keep class * extends androidx.lifecycle.ViewModel {
+    <init>(...);
+}
+-keep class * extends androidx.lifecycle.AndroidViewModel {
+    <init>(...);
+}

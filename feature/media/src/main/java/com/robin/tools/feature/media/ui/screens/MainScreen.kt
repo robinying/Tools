@@ -24,8 +24,10 @@ import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import com.robin.tools.core.ui.Dimension
 import com.robin.tools.core.ui.FeatureCard
@@ -54,12 +56,15 @@ fun MainScreen(
     onVolumeFadeClick: () -> Unit = {},
 ) {
     val context = LocalContext.current
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             ToolsTopAppBar(
                 title = context.getString(R.string.media_compression_tool),
                 onBack = onBack,
-                backContentDescription = context.getString(R.string.back)
+                backContentDescription = context.getString(R.string.back),
+                scrollBehavior = scrollBehavior
             )
         }
     ) { innerPadding ->

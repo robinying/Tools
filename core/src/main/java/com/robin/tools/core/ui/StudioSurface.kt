@@ -1,6 +1,7 @@
 package com.robin.tools.core.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 /**
- * Surface hierarchy for work panels, image/video previews, and contextual information.
+ * Material 3 surface container hierarchy for work panels, previews, and contextual cards.
  */
 enum class StudioSurfaceTone {
     STANDARD,
@@ -30,9 +31,9 @@ fun StudioSurface(
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val containerColor = when (tone) {
-        StudioSurfaceTone.STANDARD -> colorScheme.surface
+        StudioSurfaceTone.STANDARD -> colorScheme.surfaceContainerLow
         StudioSurfaceTone.EMPHASIZED -> colorScheme.surfaceContainerHigh
-        StudioSurfaceTone.OUTLINED -> colorScheme.surfaceVariant.copy(alpha = 0.7f)
+        StudioSurfaceTone.OUTLINED -> colorScheme.surfaceContainerLowest
     }
     val border = if (tone == StudioSurfaceTone.OUTLINED) {
         BorderStroke(1.dp, colorScheme.outlineVariant)
@@ -43,13 +44,14 @@ fun StudioSurface(
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = containerColor),
+        colors = CardDefaults.cardColors(
+            containerColor = containerColor,
+            contentColor = colorScheme.onSurface
+        ),
         border = border,
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = if (tone == StudioSurfaceTone.EMPHASIZED) 2.dp else 0.dp
-        )
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
-        androidx.compose.foundation.layout.Column(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(contentPadding),

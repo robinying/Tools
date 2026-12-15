@@ -11,16 +11,18 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import com.robin.tools.R
 import com.robin.tools.core.ui.Dimension
 import com.robin.tools.core.ui.EmptyState
 import com.robin.tools.core.ui.FeatureCard
-import com.robin.tools.core.ui.StudioSectionHeader
 import com.robin.tools.core.ui.ToolsTopAppBar
 import com.robin.tools.feature.media.data.CompressionType
 import com.robin.tools.navigation.AppRoute
@@ -65,13 +67,16 @@ fun ShareEntryScreen(
         else -> SharedKind.OTHER
     }
     val tools = toolsFor(kind)
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             ToolsTopAppBar(
                 title = stringResource(R.string.share_title),
                 onBack = onBack,
-                backContentDescription = stringResource(R.string.app_back)
+                backContentDescription = stringResource(R.string.app_back),
+                scrollBehavior = scrollBehavior
             )
         }
     ) { innerPadding ->
@@ -80,12 +85,13 @@ fun ShareEntryScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = Dimension.pageHorizontal, vertical = Dimension.lg),
+                .padding(horizontal = Dimension.pageHorizontal, vertical = Dimension.md),
             verticalArrangement = Arrangement.spacedBy(Dimension.md)
         ) {
-            StudioSectionHeader(
-                title = stringResource(R.string.share_title),
-                description = stringResource(subtitleRes(kind))
+            Text(
+                text = stringResource(subtitleRes(kind)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             if (tools.isEmpty()) {
                 EmptyState(

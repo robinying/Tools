@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!--
+        Android 13+ Material You monochrome icon:
+        2x2 modular bento grid mark centered strictly within the 66dp safe zone (x/y: 26..82).
+    -->
+
+    <!-- Top-left tile: Camera lens (donut cutout) -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M31,26 h16 a5,5 0 0 1 5,5 v16 a5,5 0 0 1 -5,5 h-16 a5,5 0 0 1 -5,-5 v-16 a5,5 0 0 1 5,-5 Z M39,32 a7,7 0 1 0 0,14 a7,7 0 1 0 0,-14 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M39,35.5 a3.5,3.5 0 1 0 0,7 a3.5,3.5 0 1 0 0,-7 Z" />
+
+    <!-- Top-right tile: Image (mountain + sun cutout) -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M61,26 h16 a5,5 0 0 1 5,5 v16 a5,5 0 0 1 -5,5 h-16 a5,5 0 0 1 -5,-5 v-16 a5,5 0 0 1 5,-5 Z M61,45 L66.5,37 L70.5,42 L73.5,38.5 L77,45 Z M72.5,32.5 a2.3,2.3 0 1 0 0,4.6 a2.3,2.3 0 1 0 0,-4.6 Z" />
+
+    <!-- Bottom-left tile: Media play triangle cutout -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M31,56 h16 a5,5 0 0 1 5,5 v16 a5,5 0 0 1 -5,5 h-16 a5,5 0 0 1 -5,-5 v-16 a5,5 0 0 1 5,-5 Z M35.5,62.5 L45,69 L35.5,75.5 Z" />
+
+    <!-- Bottom-right tile: Precision sliders cutout -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M61,56 h16 a5,5 0 0 1 5,5 v16 a5,5 0 0 1 -5,5 h-16 a5,5 0 0 1 -5,-5 v-16 a5,5 0 0 1 5,-5 Z M62,64.5 h14 v2.4 h-14 Z M62,71.5 h14 v2.4 h-14 Z" />
+</vector>

@@ -10,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -35,12 +36,16 @@ fun SnapshotListScreen(
     val entries by viewModel.entries.collectAsStateWithLifecycle()
     val dateFormat = remember { SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()) }
 
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+
     Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             ToolsTopAppBar(
                 title = stringResource(R.string.snapshots_title),
                 onBack = onBack,
                 backContentDescription = stringResource(R.string.back),
+                scrollBehavior = scrollBehavior,
                 actions = {
                     if (entries.isNotEmpty()) {
                         IconButton(onClick = { viewModel.deleteAll() }) {
@@ -65,8 +70,11 @@ fun SnapshotListScreen(
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(innerPadding),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                contentPadding = PaddingValues(
+                    horizontal = Dimension.pageHorizontal,
+                    vertical = Dimension.md
+                ),
+                verticalArrangement = Arrangement.spacedBy(Dimension.sm)
             ) {
                 items(entries, key = { it.id }) { entry ->
                     StudioSurface(tone = StudioSurfaceTone.OUTLINED) {

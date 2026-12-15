@@ -2,12 +2,13 @@ package com.robin.tools.core.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -28,7 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
-/** A feature entry with controlled workbench emphasis and category accent. */
+/** Visual emphasis for a Material 3 feature entry card. */
 enum class FeatureCardEmphasis {
     STANDARD,
     PRIMARY
@@ -53,12 +54,32 @@ fun FeatureCard(
     val containerColor = if (isPrimary) {
         colorScheme.primaryContainer
     } else {
-        colorScheme.surfaceContainerHigh
+        colorScheme.surfaceContainerLow
     }
     val contentColor = if (isPrimary) {
         colorScheme.onPrimaryContainer
     } else {
         colorScheme.onSurface
+    }
+    val secondaryTextColor = if (isPrimary) {
+        colorScheme.onPrimaryContainer.copy(alpha = 0.78f)
+    } else {
+        colorScheme.onSurfaceVariant
+    }
+    val iconContainerColor = if (isPrimary) {
+        colorScheme.primary.copy(alpha = 0.16f)
+    } else {
+        accent.copy(alpha = 0.14f)
+    }
+    val iconTint = if (isPrimary) {
+        colorScheme.onPrimaryContainer
+    } else {
+        accent
+    }
+    val border = if (isPrimary) {
+        null
+    } else {
+        BorderStroke(1.dp, colorScheme.outlineVariant.copy(alpha = 0.55f))
     }
 
     Card(
@@ -66,10 +87,10 @@ fun FeatureCard(
         enabled = enabled,
         modifier = modifier
             .fillMaxWidth()
-            .defaultMinSize(minHeight = if (isPrimary) 112.dp else 88.dp),
+            .defaultMinSize(minHeight = if (isPrimary) 96.dp else 80.dp),
         shape = MaterialTheme.shapes.large,
-        border = if (isPrimary) BorderStroke(1.dp, accent.copy(alpha = 0.32f)) else null,
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isPrimary) 2.dp else 0.dp),
+        border = border,
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         colors = CardDefaults.cardColors(
             containerColor = containerColor,
             contentColor = contentColor,
@@ -79,35 +100,38 @@ fun FeatureCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(Dimension.lg),
+                .padding(horizontal = Dimension.lg, vertical = Dimension.md),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(
+            Box(
                 modifier = Modifier
-                    .width(4.dp)
-                    .heightIn(min = if (isPrimary) 62.dp else 50.dp)
-                    .clip(MaterialTheme.shapes.small)
-                    .background(accent)
-            ) {}
+                    .size(44.dp)
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(iconContainerColor),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = iconContentDescription,
+                    modifier = Modifier.size(24.dp),
+                    tint = iconTint
+                )
+            }
             Spacer(Modifier.width(Dimension.md))
-            Icon(
-                imageVector = icon,
-                contentDescription = iconContentDescription,
-                modifier = Modifier.size(if (isPrimary) 30.dp else 26.dp),
-                tint = accent
-            )
-            Spacer(Modifier.width(Dimension.md))
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(Dimension.xxs)
+            ) {
                 if (eyebrow != null) {
                     Text(
                         text = eyebrow,
                         style = MaterialTheme.typography.labelSmall,
-                        color = accent
+                        color = if (isPrimary) colorScheme.onPrimaryContainer else accent
                     )
                 }
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleSmall,
                     fontWeight = if (isPrimary) FontWeight.Bold else FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -115,19 +139,20 @@ fun FeatureCard(
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = contentColor.copy(alpha = 0.72f),
+                    color = secondaryTextColor,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }
             if (trailing != null) {
                 trailing()
+            } else {
+                Spacer(Modifier.width(Dimension.xs))
             }
-            Spacer(Modifier.width(Dimension.xs))
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
-                tint = contentColor.copy(alpha = 0.7f)
+                tint = secondaryTextColor
             )
         }
     }

@@ -5,8 +5,6 @@ import android.content.ContentProvider
 import android.content.ContentValues
 import android.database.Cursor
 import android.net.Uri
-import androidx.lifecycle.ProcessLifecycleOwner
-import com.robin.tools.core.ext.lifecycle.KtxAppLifeObserver
 import com.robin.tools.core.ext.lifecycle.KtxLifeCycleCallBack
 
 /**
@@ -34,7 +32,6 @@ class Ktx : ContentProvider() {
     private fun install(application: Application) {
         app = application
         if (watchActivityLife) application.registerActivityLifecycleCallbacks(KtxLifeCycleCallBack())
-        if (watchAppLife) ProcessLifecycleOwner.get().lifecycle.addObserver(KtxAppLifeObserver)
     }
 
 
