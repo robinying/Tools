@@ -11,7 +11,13 @@ import java.nio.ByteBuffer
  * video and audio tracks when present. No re-encode — keyframe-accurate seek.
  */
 class VideoClipper {
-    fun clip(inputPath: String, outputPath: String, startMs: Long, endMs: Long): Boolean {
+    fun clip(
+        inputPath: String,
+        outputPath: String,
+        startMs: Long,
+        endMs: Long,
+        rotationOffsetDeg: Int = 0
+    ): Boolean {
         val extractor = MediaExtractor()
         var muxer: MediaMuxer? = null
         var muxerStarted = false
@@ -36,8 +42,9 @@ class VideoClipper {
 
             if (trackMap.isEmpty()) return false
 
-            if (rotation != 0) {
-                muxer.setOrientationHint(rotation)
+            val finalRotation = ((rotation + rotationOffsetDeg) % 360 + 360) % 360
+            if (finalRotation != 0) {
+                muxer.setOrientationHint(finalRotation)
             }
             muxer.start()
             muxerStarted = true

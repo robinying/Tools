@@ -67,13 +67,16 @@ class TrimViewModel : ViewModel() {
     }
 
     fun setStartTime(ms: Long) {
-        val clamped = ms.coerceIn(0, _uiState.value.endMs - 1000)
+        val maxStart = (_uiState.value.endMs - 1000).coerceAtLeast(0)
+        val clamped = ms.coerceIn(0, maxStart)
         _uiState.update { it.copy(startMs = clamped) }
         if (!_uiState.value.isPlaying) seekTo(clamped)
     }
 
     fun setEndTime(ms: Long) {
-        val clamped = ms.coerceIn(_uiState.value.startMs + 1000, _uiState.value.durationMs)
+        val duration = _uiState.value.durationMs.coerceAtLeast(0)
+        val minEnd = (_uiState.value.startMs + 1000).coerceAtMost(duration)
+        val clamped = ms.coerceIn(minEnd, duration)
         _uiState.update { it.copy(endMs = clamped) }
     }
 
@@ -132,7 +135,13 @@ class TrimViewModel : ViewModel() {
         }
         _uiState.update { it.copy(isExporting = true) }
         viewModelScope.launch(Dispatchers.IO) {
-            val ok = videoClipper.clip(videoPath, outputFile.absolutePath, s.startMs, s.endMs)
+            val ok = videoClipper.clip(
+                inputPath = videoPath,
+                outputPath = outputFile.absolutePath,
+                startMs = s.startMs,
+                endMs = s.endMs,
+                rotationOffsetDeg = s.rotation
+            )
             _uiState.update {
                 if (ok) it.copy(isExporting = false, exportDone = true)
                 else it.copy(isExporting = false, error = "Export failed")

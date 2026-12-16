@@ -1,5 +1,6 @@
 package com.robin.tools.feature.camera.ui.photo
 
+import android.Manifest
 import android.graphics.Bitmap
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -43,6 +44,7 @@ import com.robin.tools.feature.camera.storage.GallerySaver
 import com.robin.tools.feature.camera.ui.common.CameraGridOverlay
 import com.robin.tools.feature.camera.ui.common.CameraGuideChips
 import com.robin.tools.feature.camera.ui.common.CameraLevelOverlay
+import com.robin.tools.feature.camera.ui.common.CameraPermissionGate
 import com.robin.tools.feature.camera.ui.common.rememberDeviceRollDegrees
 import com.robin.tools.core.ui.TextOptionChip
 import com.robin.tools.feature.camera.ui.record.FilterSwipeSelector
@@ -55,6 +57,20 @@ import java.io.FileOutputStream
 
 @Composable
 fun PhotoCaptureScreen(
+    onBack: () -> Unit
+) {
+    val permissions = remember { arrayOf(Manifest.permission.CAMERA) }
+    CameraPermissionGate(
+        permissions = permissions,
+        title = stringResource(R.string.camera_photo_title),
+        onBack = onBack
+    ) {
+        PhotoCaptureScreenContent(onBack = onBack)
+    }
+}
+
+@Composable
+private fun PhotoCaptureScreenContent(
     onBack: () -> Unit,
     viewModel: PhotoCaptureViewModel = viewModel()
 ) {
@@ -124,22 +140,30 @@ fun PhotoCaptureScreen(
                 .padding(horizontal = 16.dp, vertical = 48.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack) {
+            IconButton(
+                onClick = onBack,
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(Color.Black.copy(alpha = 0.45f))
+            ) {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = stringResource(R.string.record_back),
-                    tint = MaterialTheme.colorScheme.onBackground
+                    tint = Color.White
                 )
             }
             Spacer(modifier = Modifier.weight(1f))
             IconButton(
                 onClick = { viewModel.switchCamera() },
-                enabled = !uiState.isSwitching && !capturing
+                enabled = !uiState.isSwitching && !capturing,
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(Color.Black.copy(alpha = 0.45f))
             ) {
                 Icon(
                     Icons.Default.SwitchCamera,
                     contentDescription = stringResource(R.string.record_flip_camera),
-                    tint = MaterialTheme.colorScheme.onBackground
+                    tint = Color.White
                 )
             }
         }

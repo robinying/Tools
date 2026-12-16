@@ -5,6 +5,8 @@ import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.robin.tools.feature.camera.storage.CameraFileManager
+import com.robin.tools.feature.camera.storage.GallerySaver
 import com.robin.tools.feature.camera.storage.VideoPathResolver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -97,15 +99,25 @@ class CoverViewModel : ViewModel() {
         val bmp = _uiState.value.selectedBitmap ?: return
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val cacheDir = File(context.cacheDir, "camera")
-                cacheDir.mkdirs()
-                val file = File(cacheDir, "cover_${System.currentTimeMillis()}.jpg")
+                val outputDir = CameraFileManager(context).outputDir
+                val file = File(outputDir, "cover_${System.currentTimeMillis()}.jpg")
                 FileOutputStream(file).use { out ->
                     bmp.compress(Bitmap.CompressFormat.JPEG, 90, out)
                 }
-                val saved = file.exists() && file.length() > 0
-                _uiState.update { it.copy(saved = saved, error = if (!saved) "Save failed" else null) }
-                if (saved) launch(Dispatchers.Main) { onSaved(file.absolutePath) }
+                val fileWritten = file.exists() && file.length() > 0
+                if (!fileWritten) {
+                    _uiState.update { it.copy(saved = false, error = "Save failed") }
+                    return@launch
+                }
+                val galleryUri = GallerySaver.saveImage(context, file)
+                val savedLocation = if (galleryUri != null) {
+                    file.delete()
+                    galleryUri.toString()
+                } else {
+                    file.absolutePath
+                }
+                _uiState.update { it.copy(saved = true, error = null) }
+                launch(Dispatchers.Main) { onSaved(savedLocation) }
             } catch (e: Exception) {
                 _uiState.update { it.copy(error = "Save failed: ${e.message}") }
             }

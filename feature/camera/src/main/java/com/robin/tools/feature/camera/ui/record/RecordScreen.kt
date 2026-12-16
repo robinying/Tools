@@ -1,5 +1,6 @@
 package com.robin.tools.feature.camera.ui.record
 
+import android.Manifest
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -29,7 +30,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.robin.tools.core.ui.TextOptionChip
 import com.robin.tools.feature.camera.R
 import com.robin.tools.feature.camera.filter.FilterType
 import com.robin.tools.feature.camera.filter.stringRes
@@ -37,11 +37,33 @@ import com.robin.tools.feature.camera.opengl.CameraGlSurfaceView
 import com.robin.tools.feature.camera.ui.common.CameraGridOverlay
 import com.robin.tools.feature.camera.ui.common.CameraGuideChips
 import com.robin.tools.feature.camera.ui.common.CameraLevelOverlay
+import com.robin.tools.feature.camera.ui.common.CameraPermissionGate
 import com.robin.tools.feature.camera.ui.common.rememberDeviceRollDegrees
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RecordScreen(
+    onBack: () -> Unit,
+    onRecordingComplete: (String) -> Unit
+) {
+    val permissions = remember {
+        arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
+    }
+    CameraPermissionGate(
+        permissions = permissions,
+        title = stringResource(R.string.camera_record_title),
+        onBack = onBack
+    ) {
+        RecordScreenContent(
+            onBack = onBack,
+            onRecordingComplete = onRecordingComplete
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun RecordScreenContent(
     onBack: () -> Unit,
     onRecordingComplete: (String) -> Unit,
     viewModel: RecordViewModel = viewModel()
@@ -98,28 +120,36 @@ fun RecordScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack) {
+            IconButton(
+                onClick = onBack,
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(Color.Black.copy(alpha = 0.45f))
+            ) {
                 Icon(
                     Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = stringResource(R.string.record_back),
-                    tint = MaterialTheme.colorScheme.onBackground
+                    tint = Color.White
                 )
             }
             IconButton(
                 onClick = { viewModel.switchCamera() },
-                enabled = !uiState.isSwitchingCamera && !uiState.isRecording && !uiState.isCountingDown
+                enabled = !uiState.isSwitchingCamera && !uiState.isRecording && !uiState.isCountingDown,
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(Color.Black.copy(alpha = 0.45f))
             ) {
                 if (uiState.isSwitchingCamera) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(24.dp),
                         strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.onBackground
+                        color = Color.White
                     )
                 } else {
                     Icon(
                         Icons.Default.SwitchCamera,
                         contentDescription = stringResource(R.string.record_flip_camera),
-                        tint = MaterialTheme.colorScheme.onBackground
+                        tint = Color.White
                     )
                 }
             }
@@ -255,13 +285,44 @@ fun FilterSwipeSelector(
 ) {
     LazyRow(
         modifier = modifier.fillMaxWidth().padding(horizontal = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         items(FilterType.entries) { filter ->
-            TextOptionChip(
-                selected = filter == currentFilter,
+            val selected = filter == currentFilter
+            FilterChip(
+                selected = selected,
                 onClick = { onFilterChanged(filter) },
-                label = stringResource(filter.stringRes())
+                label = {
+                    Text(
+                        text = stringResource(filter.stringRes()),
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1
+                    )
+                },
+                leadingIcon = if (selected) {
+                    {
+                        Icon(
+                            imageVector = Icons.Default.Check,
+                            contentDescription = null,
+                            modifier = Modifier.size(FilterChipDefaults.IconSize)
+                        )
+                    }
+                } else {
+                    null
+                },
+                colors = FilterChipDefaults.filterChipColors(
+                    containerColor = Color.Black.copy(alpha = 0.45f),
+                    labelColor = Color.White,
+                    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    selectedLeadingIconColor = MaterialTheme.colorScheme.onSecondaryContainer
+                ),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = selected,
+                    borderColor = Color.White.copy(alpha = 0.35f)
+                ),
+                shape = MaterialTheme.shapes.medium
             )
         }
     }

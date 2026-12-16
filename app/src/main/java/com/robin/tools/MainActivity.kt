@@ -192,6 +192,32 @@ private fun MainNavHost(
         }
     }
 
+    var pendingCameraVideoAction by remember { mutableStateOf<String?>(null) }
+    val cameraVideoPickerLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri: Uri? ->
+        val action = pendingCameraVideoAction
+        pendingCameraVideoAction = null
+        uri?.let {
+            when (action) {
+                "camera_edit" -> navController.navigate(AppRoute.VideoEdit(it.toString()))
+                "camera_trim" -> navController.navigate(AppRoute.VideoTrim(it.toString()))
+                "camera_cover" -> navController.navigate(AppRoute.CoverSelect(it.toString()))
+            }
+        }
+    }
+
+    val openTool: (com.robin.tools.tool.ToolEntry) -> Unit = { tool ->
+        toolPreferences.recordRecent(tool.id)
+        when (tool.id) {
+            "camera_edit", "camera_trim", "camera_cover" -> {
+                pendingCameraVideoAction = tool.id
+                cameraVideoPickerLauncher.launch("video/*")
+            }
+            else -> navController.navigate(tool.route)
+        }
+    }
+
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
@@ -211,10 +237,7 @@ private fun MainNavHost(
                     onCategoryClick = { category ->
                         navController.navigate(AppRoute.ToolCategoryRoute(category.name))
                     },
-                    onToolClick = { tool ->
-                        toolPreferences.recordRecent(tool.id)
-                        navController.navigate(tool.route)
-                    },
+                    onToolClick = openTool,
                     onToggleFavorite = { toolPreferences.toggleFavorite(it.id) }
                 )
             }
@@ -241,10 +264,7 @@ private fun MainNavHost(
                                 AppRoute.ToolCategoryRoute(category.name, toolGroup.name)
                             )
                         },
-                        onToolClick = { tool ->
-                            toolPreferences.recordRecent(tool.id)
-                            navController.navigate(tool.route)
-                        },
+                        onToolClick = openTool,
                         onToggleFavorite = { toolPreferences.toggleFavorite(it.id) },
                         onBack = { navController.popBackStack() }
                     )
@@ -715,7 +735,7 @@ private fun CameraRecordWrapper(navController: NavHostController, recorder: Task
         onRecordingComplete = { videoPath ->
             recorder.record("camera_record", title, videoPath, videoPath, true)
             navController.navigate(AppRoute.VideoEdit(videoPath)) {
-                popUpTo(AppRoute.CameraMain)
+                popUpTo(AppRoute.CameraRecord) { inclusive = true }
             }
         }
     )
@@ -737,7 +757,7 @@ private fun TextToVideoWrapper(navController: NavHostController, recorder: TaskH
             onGenerated = { path ->
                 recorder.record("text_to_video", title, path, path, true)
                 navController.navigate(AppRoute.VideoEdit(path)) {
-                    popUpTo(AppRoute.CameraMain)
+                    popUpTo(AppRoute.TextToVideo) { inclusive = true }
                 }
             }
         )
@@ -753,7 +773,7 @@ private fun SlideshowWrapper(navController: NavHostController, recorder: TaskHis
             onGenerated = { path ->
                 recorder.record("slideshow", title, path, path, true)
                 navController.navigate(AppRoute.VideoEdit(path)) {
-                    popUpTo(AppRoute.CameraMain)
+                    popUpTo(AppRoute.Slideshow) { inclusive = true }
                 }
             }
         )
