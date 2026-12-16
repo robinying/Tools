@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -42,6 +40,7 @@ import com.robin.tools.core.ui.StudioSurface
 import com.robin.tools.core.ui.StudioSurfaceTone
 import com.robin.tools.core.ui.ToolsTopAppBar
 import com.robin.tools.feature.face.R
+import com.robin.tools.core.ui.AppIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -107,7 +106,7 @@ fun FaceGroupScreen(
             }
             if (!state.isBusy && state.groups.isEmpty()) {
                 EmptyState(
-                    icon = Icons.Default.Groups,
+                    icon = AppIcons.Groups,
                     title = stringResource(R.string.face_group_empty_title),
                     description = stringResource(R.string.face_group_empty_desc)
                 )

@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -52,6 +50,7 @@ import com.robin.tools.core.ui.ToolsTopAppBar
 import com.robin.tools.feature.toolkit.R
 import com.robin.tools.core.media.SavedMedia
 import kotlin.math.roundToInt
+import com.robin.tools.core.ui.AppIcons
 
 /**
  * One screen for every image operation. Options switch with [tool] while the
@@ -129,7 +128,7 @@ fun ImageToolScreen(
 
             if (state.sourceUri == null) {
                 EmptyState(
-                    icon = Icons.Default.Image,
+                    icon = AppIcons.Image,
                     title = stringResource(R.string.toolkit_no_image_title),
                     description = stringResource(R.string.toolkit_no_image_desc),
                     actionLabel = stringResource(R.string.toolkit_select_image),

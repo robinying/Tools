@@ -1,3 +1,5 @@
 package com.robin.tools
-import com.robin.tools.core.base.BaseApp
-class App : BaseApp()
+
+import android.app.Application
+
+class App : Application()

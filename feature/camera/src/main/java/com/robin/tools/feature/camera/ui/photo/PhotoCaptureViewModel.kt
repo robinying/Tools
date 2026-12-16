@@ -8,9 +8,11 @@ import android.view.Surface
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.robin.tools.feature.camera.camera2.Camera2Controller
+import com.robin.tools.feature.camera.camera2.CameraResolution
 import com.robin.tools.feature.camera.filter.FilterType
 import com.robin.tools.feature.camera.opengl.CameraGlRenderer
 import com.robin.tools.feature.camera.opengl.CameraOrientation
+import com.robin.tools.feature.camera.storage.CameraPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,11 +26,16 @@ data class PhotoUiState(
     val isFrontCamera: Boolean = false,
     val isSwitching: Boolean = false,
     val currentFilter: FilterType = FilterType.NONE,
+    val resolution: CameraResolution = CameraResolution.DEFAULT,
+    val supportedResolutions: List<CameraResolution> = listOf(CameraResolution.HD_720P),
     val error: String? = null
 )
 
 class PhotoCaptureViewModel(application: Application) : AndroidViewModel(application) {
-    private val _uiState = MutableStateFlow(PhotoUiState())
+    private val preferences = CameraPreferences(application)
+    private val _uiState = MutableStateFlow(
+        PhotoUiState(resolution = preferences.getPhotoResolution())
+    )
     val uiState: StateFlow<PhotoUiState> = _uiState.asStateFlow()
 
     val renderer = CameraGlRenderer()
@@ -52,7 +59,9 @@ class PhotoCaptureViewModel(application: Application) : AndroidViewModel(applica
                     _uiState.update { it.copy(error = "No camera", isSwitching = false) }
                     return
                 }
-            val size = cameraController.getPreviewSize(id)
+            val supported = cameraController.getSupportedResolutions(id)
+            val resolved = CameraResolution.resolveSupported(_uiState.value.resolution, supported)
+            val size = cameraController.getPreviewSize(id, resolved.longEdge)
             val st = surfaceTexture ?: return
             st.setDefaultBufferSize(size.width, size.height)
             renderer.setPreviewSize(size.width, size.height)
@@ -67,7 +76,14 @@ class PhotoCaptureViewModel(application: Application) : AndroidViewModel(applica
             val req = cameraController.createPreviewRequest(device, surface)
             cameraController.startRepeatingRequest(session, req)
             _uiState.update {
-                it.copy(isReady = true, isFrontCamera = front, isSwitching = false, error = null)
+                it.copy(
+                    isReady = true,
+                    isFrontCamera = front,
+                    isSwitching = false,
+                    resolution = resolved,
+                    supportedResolutions = supported,
+                    error = null
+                )
             }
         } catch (e: Exception) {
             Log.e(TAG, "openCamera", e)
@@ -85,13 +101,31 @@ class PhotoCaptureViewModel(application: Application) : AndroidViewModel(applica
         }
     }
 
+    fun setResolution(resolution: CameraResolution) {
+        if (_uiState.value.isSwitching || resolution == _uiState.value.resolution) return
+        preferences.setPhotoResolution(resolution)
+        viewModelScope.launch {
+            val front = _uiState.value.isFrontCamera
+            _uiState.update {
+                it.copy(resolution = resolution, isSwitching = true, isReady = false, error = null)
+            }
+            cameraController.closeAsync()
+            openCamera(front)
+        }
+    }
+
     fun setFilter(type: FilterType) {
         _uiState.update { it.copy(currentFilter = type) }
         renderer.currentFilterType = type
     }
 
     fun captureStill(onResult: (Bitmap?) -> Unit) {
-        renderer.requestStillCapture(onResult)
+        val res = _uiState.value.resolution
+        renderer.requestStillCapture(
+            targetWidth = res.portraitWidth,
+            targetHeight = res.portraitHeight,
+            callback = onResult
+        )
     }
 
     fun releaseCamera() {

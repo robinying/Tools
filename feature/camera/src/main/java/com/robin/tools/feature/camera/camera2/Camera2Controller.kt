@@ -45,7 +45,7 @@ class Camera2Controller(private val context: Context) {
     }
 
     private val characteristicsCache = mutableMapOf<String, CameraCharacteristics>()
-    private val previewSizeCache = mutableMapOf<String, Size>()
+    private val previewSizeCache = mutableMapOf<Pair<String, Int>, Size>()
 
     val isFrontCamera: Boolean
         get() {
@@ -60,23 +60,34 @@ class Camera2Controller(private val context: Context) {
     fun getSensorOrientation(cameraId: String): Int =
         characteristicsOf(cameraId).get(CameraCharacteristics.SENSOR_ORIENTATION) ?: 0
 
-    fun getPreviewSize(cameraId: String): Size {
-        previewSizeCache[cameraId]?.let { return it }
+    fun getSupportedResolutions(cameraId: String): List<CameraResolution> {
+        val map = characteristicsOf(cameraId)
+            .get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
+            ?: return listOf(CameraResolution.HD_720P)
+        val sizes = map.getOutputSizes(SurfaceTexture::class.java)
+            ?: return listOf(CameraResolution.HD_720P)
+        val maxLongEdge = sizes.maxOfOrNull { maxOf(it.width, it.height) } ?: 1280
+        val supported = CameraResolution.entries.filter { it.longEdge <= maxLongEdge }
+        return supported.ifEmpty { listOf(CameraResolution.HD_720P) }
+    }
+
+    fun getPreviewSize(cameraId: String, targetLongEdge: Int = 1280): Size {
+        val cacheKey = cameraId to targetLongEdge
+        previewSizeCache[cacheKey]?.let { return it }
         val map = characteristicsOf(cameraId)
             .get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
             ?: throw RuntimeException("Cannot get camera config map")
         val sizes = map.getOutputSizes(SurfaceTexture::class.java)
             ?: throw RuntimeException("No SurfaceTexture output sizes")
-        val targetLong = 1280
         val targetAspect = 16f / 9f
         val chosen = sizes.minByOrNull { size ->
             val longEdge = maxOf(size.width, size.height)
             val shortEdge = minOf(size.width, size.height)
             val aspect = longEdge.toFloat() / shortEdge.toFloat()
             kotlin.math.abs(aspect - targetAspect) +
-                kotlin.math.abs(longEdge - targetLong) / 2000f
+                kotlin.math.abs(longEdge - targetLongEdge) / 2000f
         } ?: sizes.first()
-        previewSizeCache[cameraId] = chosen
+        previewSizeCache[cacheKey] = chosen
         return chosen
     }
 

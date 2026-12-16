@@ -20,13 +20,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Build
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Card
@@ -71,6 +67,7 @@ import com.robin.tools.tool.ToolRegistry
 import com.robin.tools.ui.theme.ThemeConfig
 import com.robin.tools.ui.theme.ThemeMode
 import com.robin.tools.ui.theme.ThemeSettingsSheet
+import com.robin.tools.core.ui.AppIcons
 
 private enum class HomeTab {
     TOOLS,
@@ -120,7 +117,7 @@ fun HomeScreen(
                 actions = {
                     IconButton(onClick = { showThemeSheet = true }) {
                         Icon(
-                            imageVector = Icons.Default.Palette,
+                            imageVector = AppIcons.Palette,
                             contentDescription = stringResource(R.string.theme_settings_button)
                         )
                     }
@@ -161,7 +158,7 @@ fun HomeScreen(
                             imageVector = if (selectedTab == HomeTab.FAVORITES) {
                                 Icons.Filled.Star
                             } else {
-                                Icons.Outlined.StarBorder
+                                AppIcons.StarBorderOutlined
                             },
                             contentDescription = null
                         )
@@ -174,9 +171,9 @@ fun HomeScreen(
                     icon = {
                         Icon(
                             imageVector = if (selectedTab == HomeTab.HISTORY) {
-                                Icons.Filled.History
+                                AppIcons.History
                             } else {
-                                Icons.Outlined.History
+                                AppIcons.HistoryOutlined
                             },
                             contentDescription = null
                         )
@@ -336,7 +333,7 @@ private fun FavoritesTabContent(
     ) {
         if (favoriteTools.isEmpty()) {
             EmptyState(
-                icon = Icons.Outlined.StarBorder,
+                icon = AppIcons.StarBorderOutlined,
                 title = stringResource(R.string.favorites_empty_title),
                 description = stringResource(R.string.favorites_empty_desc),
                 actionLabel = stringResource(R.string.favorites_browse_action),

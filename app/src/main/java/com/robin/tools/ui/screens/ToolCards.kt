@@ -2,7 +2,6 @@ package com.robin.tools.ui.screens
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -12,6 +11,7 @@ import com.robin.tools.R
 import com.robin.tools.core.ui.FeatureCard
 import com.robin.tools.core.ui.FeatureCardEmphasis
 import com.robin.tools.tool.ToolEntry
+import com.robin.tools.core.ui.AppIcons
 
 /** Shared tool row used by search results and category screens. */
 @Composable
@@ -39,7 +39,7 @@ internal fun ToolCard(
         trailing = {
             IconButton(onClick = { onToggleFavorite(tool) }) {
                 Icon(
-                    imageVector = if (isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
+                    imageVector = if (isFavorite) Icons.Default.Star else AppIcons.StarBorder,
                     contentDescription = stringResource(
                         if (isFavorite) {
                             R.string.home_favorite_remove

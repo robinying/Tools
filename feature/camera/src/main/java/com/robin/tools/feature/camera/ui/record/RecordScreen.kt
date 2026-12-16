@@ -13,9 +13,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.SwitchCamera
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -38,7 +36,9 @@ import com.robin.tools.feature.camera.ui.common.CameraGridOverlay
 import com.robin.tools.feature.camera.ui.common.CameraGuideChips
 import com.robin.tools.feature.camera.ui.common.CameraLevelOverlay
 import com.robin.tools.feature.camera.ui.common.CameraPermissionGate
+import com.robin.tools.feature.camera.ui.common.CameraResolutionMenu
 import com.robin.tools.feature.camera.ui.common.rememberDeviceRollDegrees
+import com.robin.tools.core.ui.AppIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -132,6 +132,15 @@ private fun RecordScreenContent(
                     tint = Color.White
                 )
             }
+            CameraResolutionMenu(
+                current = uiState.resolution,
+                supported = uiState.supportedResolutions,
+                enabled = !uiState.isSwitchingCamera &&
+                    !uiState.isRecording &&
+                    !uiState.isCountingDown &&
+                    uiState.segmentCount == 0,
+                onSelect = { viewModel.setResolution(it) }
+            )
             IconButton(
                 onClick = { viewModel.switchCamera() },
                 enabled = !uiState.isSwitchingCamera && !uiState.isRecording && !uiState.isCountingDown,
@@ -147,7 +156,7 @@ private fun RecordScreenContent(
                     )
                 } else {
                     Icon(
-                        Icons.Default.SwitchCamera,
+                        AppIcons.SwitchCamera,
                         contentDescription = stringResource(R.string.record_flip_camera),
                         tint = Color.White
                     )
@@ -220,7 +229,7 @@ private fun RecordScreenContent(
                 enabled = uiState.segmentCount > 0 && !uiState.isRecording
             ) {
                 Icon(
-                    Icons.AutoMirrored.Filled.Undo,
+                    AppIcons.Undo,
                     stringResource(R.string.record_delete_segment),
                     tint = if (uiState.segmentCount > 0) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onBackground.copy(alpha = 0.3f),
                     modifier = Modifier.size(32.dp)

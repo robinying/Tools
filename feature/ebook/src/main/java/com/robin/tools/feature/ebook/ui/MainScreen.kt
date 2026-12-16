@@ -9,9 +9,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -35,6 +33,7 @@ import com.robin.tools.core.ui.StudioSurface
 import com.robin.tools.core.ui.StudioSurfaceTone
 import com.robin.tools.core.ui.ToolsTopAppBar
 import com.robin.tools.feature.ebook.R
+import com.robin.tools.core.ui.AppIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,7 +64,7 @@ fun MainScreen(viewModel: ConversionViewModel, onBack: () -> Unit = {}, modifier
             when (val state = uiState) {
                 is ConversionState.Idle -> {
                     EmptyState(
-                        icon = Icons.AutoMirrored.Filled.MenuBook,
+                        icon = AppIcons.MenuBook,
                         title = stringResource(R.string.idle_hint_title),
                         description = stringResource(R.string.idle_hint_desc),
                         actionLabel = stringResource(R.string.select_epub),
@@ -117,7 +116,7 @@ fun MainScreen(viewModel: ConversionViewModel, onBack: () -> Unit = {}, modifier
                 }
                 is ConversionState.Error -> {
                     EmptyState(
-                        icon = Icons.Default.ErrorOutline,
+                        icon = AppIcons.ErrorOutline,
                         title = stringResource(R.string.error_hint_title),
                         description = stringResource(R.string.conversion_error, state.message),
                         actionLabel = stringResource(R.string.try_again),

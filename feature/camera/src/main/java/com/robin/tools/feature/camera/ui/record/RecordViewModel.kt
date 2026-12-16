@@ -8,7 +8,7 @@ import android.view.Surface
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.robin.tools.feature.camera.camera2.Camera2Controller
-import com.robin.tools.feature.camera.camera2.CameraConfig
+import com.robin.tools.feature.camera.camera2.CameraResolution
 import com.robin.tools.feature.camera.encoder.EncoderConfig
 import com.robin.tools.feature.camera.encoder.TextureMovieEncoder
 import com.robin.tools.feature.camera.filter.FilterType
@@ -17,6 +17,7 @@ import com.robin.tools.feature.camera.opengl.CameraOrientation
 import com.robin.tools.feature.camera.segment.SegmentMerger
 import com.robin.tools.feature.camera.segment.SegmentRecorder
 import com.robin.tools.feature.camera.storage.CameraFileManager
+import com.robin.tools.feature.camera.storage.CameraPreferences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -30,7 +31,10 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 class RecordViewModel(application: Application) : AndroidViewModel(application) {
-    private val _uiState = MutableStateFlow(RecordUiState())
+    private val preferences = CameraPreferences(application)
+    private val _uiState = MutableStateFlow(
+        RecordUiState(resolution = preferences.getVideoResolution())
+    )
     val uiState: StateFlow<RecordUiState> = _uiState.asStateFlow()
 
     val renderer = CameraGlRenderer()
@@ -38,7 +42,6 @@ class RecordViewModel(application: Application) : AndroidViewModel(application) 
     private val fileManager = CameraFileManager(application)
     private val segmentRecorder = SegmentRecorder(fileManager.segmentDir)
     private val encoder = TextureMovieEncoder()
-    private val cameraConfig = CameraConfig()
 
     private var currentSurfaceTexture: SurfaceTexture? = null
     /** Reused across camera switches — recreating Surface is expensive. */
@@ -72,7 +75,9 @@ class RecordViewModel(application: Application) : AndroidViewModel(application) 
                 }
 
             // Warm characteristics / size from cache before open to minimize gap after open.
-            val previewSize = cameraController.getPreviewSize(cameraId)
+            val supported = cameraController.getSupportedResolutions(cameraId)
+            val resolved = CameraResolution.resolveSupported(_uiState.value.resolution, supported)
+            val previewSize = cameraController.getPreviewSize(cameraId, resolved.longEdge)
             val sensorOrientation = cameraController.getSensorOrientation(cameraId)
             val displayRotation = CameraOrientation.displayRotationDegrees(getApplication())
 
@@ -99,6 +104,8 @@ class RecordViewModel(application: Application) : AndroidViewModel(application) 
                     isCameraReady = true,
                     isFrontCamera = front,
                     isSwitchingCamera = false,
+                    resolution = resolved,
+                    supportedResolutions = supported,
                     error = null
                 )
             }
@@ -156,6 +163,40 @@ class RecordViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    fun setResolution(resolution: CameraResolution) {
+        if (isRecordingInProgress || _uiState.value.isCountingDown) return
+        if (_uiState.value.isSwitchingCamera || _uiState.value.segmentCount > 0) return
+        if (resolution == _uiState.value.resolution) return
+
+        preferences.setVideoResolution(resolution)
+        switchJob?.cancel()
+        switchJob = viewModelScope.launch {
+            val front = _uiState.value.isFrontCamera
+            _uiState.update {
+                it.copy(
+                    resolution = resolution,
+                    isSwitchingCamera = true,
+                    isCameraReady = false,
+                    error = null
+                )
+            }
+            try {
+                withContext(Dispatchers.Default) {
+                    cameraController.closeAsync()
+                }
+                openCamera(front)
+            } catch (e: Exception) {
+                Log.e(TAG, "setResolution failed", e)
+                _uiState.update {
+                    it.copy(
+                        isSwitchingCamera = false,
+                        error = "Resolution change failed: ${e.message}"
+                    )
+                }
+            }
+        }
+    }
+
     fun startCountdown() {
         if (_uiState.value.isSwitchingCamera) return
         viewModelScope.launch {
@@ -172,11 +213,12 @@ class RecordViewModel(application: Application) : AndroidViewModel(application) 
 
     private fun startRecordingInternal() {
         val outputPath = segmentRecorder.startNewSegment()
+        val res = _uiState.value.resolution
         val config = EncoderConfig(
             outputPath,
-            cameraConfig.videoWidth,
-            cameraConfig.videoHeight,
-            cameraConfig.videoBitRate
+            res.portraitWidth,
+            res.portraitHeight,
+            res.bitRate
         )
 
         val eglContext = EGL14.eglGetCurrentContext()

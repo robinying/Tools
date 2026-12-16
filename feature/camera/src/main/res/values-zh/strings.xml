@@ -109,6 +109,7 @@
 
     <string name="camera_guide_grid">网格</string>
     <string name="camera_guide_level">水平仪</string>
+    <string name="camera_resolution_cd">分辨率 %1$s</string>
     <string name="camera_timer_off">关闭</string>
     <string name="camera_timer_3">3 秒</string>
     <string name="camera_timer_10">10 秒</string>

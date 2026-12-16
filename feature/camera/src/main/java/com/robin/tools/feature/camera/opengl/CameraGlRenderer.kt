@@ -75,9 +75,15 @@ class CameraGlRenderer : GLSurfaceView.Renderer {
             pendingFilterType = value
         }
 
+    private data class CaptureRequest(
+        val targetWidth: Int,
+        val targetHeight: Int,
+        val callback: (Bitmap?) -> Unit
+    )
+
     /** One-shot still capture from the preview FBO (GL thread). */
     @Volatile
-    private var pendingCapture: ((Bitmap?) -> Unit)? = null
+    private var pendingCapture: CaptureRequest? = null
 
     fun setCameraOrientation(
         isFront: Boolean,
@@ -107,7 +113,11 @@ class CameraGlRenderer : GLSurfaceView.Renderer {
         if (viewportWidth <= 0 || viewportHeight <= 0 || previewWidth <= 0 || previewHeight <= 0) {
             return
         }
+        fillCenterCropMatrix(displayMatrix, viewportWidth, viewportHeight)
+    }
 
+    private fun fillCenterCropMatrix(outMatrix: FloatArray, targetW: Int, targetH: Int) {
+        Matrix.setIdentityM(outMatrix, 0)
         // Sensor buffers are typically landscape; for portrait upright framing
         // (display 0°/180°) swap axes for center-crop. When the phone is in
         // landscape (display 90°/270°), use native buffer aspect.
@@ -115,7 +125,7 @@ class CameraGlRenderer : GLSurfaceView.Renderer {
             displayRotationDegrees == 0 || displayRotationDegrees == 180
         val aspectW = if (portraitFraming) previewHeight.toFloat() else previewWidth.toFloat()
         val aspectH = if (portraitFraming) previewWidth.toFloat() else previewHeight.toFloat()
-        val viewAspect = viewportWidth.toFloat() / viewportHeight.toFloat()
+        val viewAspect = targetW.toFloat() / targetH.toFloat()
         val contentAspect = aspectW / aspectH
 
         var scaleX = 1f
@@ -125,7 +135,7 @@ class CameraGlRenderer : GLSurfaceView.Renderer {
         } else {
             scaleY = viewAspect / contentAspect
         }
-        Matrix.scaleM(displayMatrix, 0, scaleX, scaleY, 1f)
+        Matrix.scaleM(outMatrix, 0, scaleX, scaleY, 1f)
     }
 
     fun setFilterResources(resources: android.content.res.Resources) {
@@ -251,11 +261,21 @@ class CameraGlRenderer : GLSurfaceView.Renderer {
             System.arraycopy(displayMatrix, 0, outputFilter.mvpMatrix, 0, 16)
             outputFilter.draw(camera2DTexture)
 
-            // Optional still: re-draw oriented frame into FBO-sized capture via viewport bitmap.
-            val captureCb = pendingCapture
-            if (captureCb != null) {
+            // Optional still: capture at requested target resolution (or viewport when 0x0).
+            val captureReq = pendingCapture
+            if (captureReq != null) {
                 pendingCapture = null
-                captureCb(readViewportBitmap())
+                val bmp = if (captureReq.targetWidth > 0 && captureReq.targetHeight > 0) {
+                    renderAndReadOffscreenBitmap(
+                        outputFilter = outputFilter,
+                        camera2DTexture = camera2DTexture,
+                        portraitWidth = captureReq.targetWidth,
+                        portraitHeight = captureReq.targetHeight
+                    )
+                } else {
+                    readFramebufferBitmap(viewportWidth, viewportHeight)
+                }
+                captureReq.callback(bmp)
             }
         }
     }
@@ -287,17 +307,52 @@ class CameraGlRenderer : GLSurfaceView.Renderer {
 
     /**
      * Request a still bitmap of the current preview (with filter / mirror / crop).
+     * When [targetWidth] and [targetHeight] are positive (portrait dimensions),
+     * renders offscreen at that exact resolution; otherwise reads the viewport.
      * Callback is invoked on the GL thread — hop to main/IO before heavy work.
      */
-    fun requestStillCapture(callback: (Bitmap?) -> Unit) {
-        pendingCapture = callback
+    fun requestStillCapture(
+        targetWidth: Int = 0,
+        targetHeight: Int = 0,
+        callback: (Bitmap?) -> Unit
+    ) {
+        pendingCapture = CaptureRequest(targetWidth, targetHeight, callback)
     }
 
-    private fun readViewportBitmap(): Bitmap? {
-        if (viewportWidth <= 0 || viewportHeight <= 0) return null
+    private fun renderAndReadOffscreenBitmap(
+        outputFilter: GpuImageFilter,
+        camera2DTexture: Int,
+        portraitWidth: Int,
+        portraitHeight: Int
+    ): Bitmap? {
+        val portraitFraming = displayRotationDegrees == 0 || displayRotationDegrees == 180
+        val outW = if (portraitFraming) portraitWidth else portraitHeight
+        val outH = if (portraitFraming) portraitHeight else portraitWidth
+        val captureFbo = GlFrameBuffer()
         return try {
-            val w = viewportWidth
-            val h = viewportHeight
+            captureFbo.create(outW, outH)
+            captureFbo.bind()
+            GLES20.glViewport(0, 0, outW, outH)
+            GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
+            val captureMatrix = FloatArray(16)
+            fillCenterCropMatrix(captureMatrix, outW, outH)
+            applyDisplayTextureCoordinates(outputFilter)
+            System.arraycopy(captureMatrix, 0, outputFilter.mvpMatrix, 0, 16)
+            outputFilter.draw(camera2DTexture)
+            readFramebufferBitmap(outW, outH)
+        } catch (e: Exception) {
+            Log.e(TAG, "renderAndReadOffscreenBitmap failed (${outW}x$outH)", e)
+            null
+        } finally {
+            captureFbo.unbind()
+            captureFbo.release()
+            GLES20.glViewport(0, 0, viewportWidth, viewportHeight)
+        }
+    }
+
+    private fun readFramebufferBitmap(w: Int, h: Int): Bitmap? {
+        if (w <= 0 || h <= 0) return null
+        return try {
             val buf = ByteBuffer.allocateDirect(w * h * 4).order(ByteOrder.nativeOrder())
             GLES20.glReadPixels(0, 0, w, h, GLES20.GL_RGBA, GLES20.GL_UNSIGNED_BYTE, buf)
             val raw = IntArray(w * h)
@@ -319,7 +374,7 @@ class CameraGlRenderer : GLSurfaceView.Renderer {
             bitmap.setPixels(argb, 0, w, 0, 0, w, h)
             bitmap
         } catch (e: Exception) {
-            Log.e(TAG, "readViewportBitmap failed", e)
+            Log.e(TAG, "readFramebufferBitmap failed (${w}x$h)", e)
             null
         }
     }

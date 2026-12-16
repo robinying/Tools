@@ -61,13 +61,69 @@ object MediaStoreSaver {
             }
         }
 
+    /** Copies an existing image file into Pictures/Tools. */
+    fun saveImageFile(
+        context: Context,
+        source: File,
+        mimeType: String = "image/jpeg",
+        fileName: String = source.name
+    ): Result<SavedMedia> = runCatching {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            copyFileToMediaStore(
+                context = context,
+                collection = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY),
+                relativePath = "${Environment.DIRECTORY_PICTURES}/Tools",
+                source = source,
+                mimeType = mimeType,
+                fileName = fileName
+            )
+        } else {
+            copyFileLegacy(
+                context = context,
+                source = source,
+                mimeType = mimeType,
+                fileName = fileName,
+                publicDir = Environment.DIRECTORY_PICTURES,
+                subDir = "Tools"
+            )
+        }
+    }
+
+    /** Copies an existing video file into Movies/Tools. */
+    fun saveVideo(
+        context: Context,
+        source: File,
+        mimeType: String = "video/mp4",
+        fileName: String = source.name
+    ): Result<SavedMedia> = runCatching {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            copyFileToMediaStore(
+                context = context,
+                collection = MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY),
+                relativePath = "${Environment.DIRECTORY_MOVIES}/Tools",
+                source = source,
+                mimeType = mimeType,
+                fileName = fileName
+            )
+        } else {
+            copyFileLegacy(
+                context = context,
+                source = source,
+                mimeType = mimeType,
+                fileName = fileName,
+                publicDir = Environment.DIRECTORY_MOVIES,
+                subDir = "Tools"
+            )
+        }
+    }
+
     /**
      * Copies an audio file into the shared Music collection, or into Ringtones
      * when [asRingtone] is true.
      */
     fun saveAudio(
         context: Context,
-        source: java.io.File,
+        source: File,
         mimeType: String,
         fileName: String,
         asRingtone: Boolean = false
@@ -78,47 +134,23 @@ object MediaStoreSaver {
             "${Environment.DIRECTORY_MUSIC}/Tools"
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val values = ContentValues().apply {
-                put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
-                put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
-                put(MediaStore.MediaColumns.RELATIVE_PATH, relativePath)
-                put(MediaStore.MediaColumns.IS_PENDING, 1)
-            }
-            val collection = MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-            val resolver = context.contentResolver
-            val uri = resolver.insert(collection, values)
-                ?: error("MediaStore refused to create $fileName")
-            try {
-                resolver.openOutputStream(uri)?.use { out ->
-                    source.inputStream().use { it.copyTo(out) }
-                } ?: error("Cannot open output stream")
-                values.clear()
-                values.put(MediaStore.MediaColumns.IS_PENDING, 0)
-                resolver.update(uri, values, null, null)
-            } catch (e: Exception) {
-                resolver.delete(uri, null, null)
-                throw e
-            }
-            SavedMedia(uri, fileName, mimeType)
-        } else {
-            val dir = if (asRingtone) {
-                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_RINGTONES)
-            } else {
-                java.io.File(
-                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC),
-                    "Tools"
-                )
-            }
-            if (!dir.exists() && !dir.mkdirs()) error("Cannot create ${dir.absolutePath}")
-            val destination = java.io.File(dir, fileName)
-            source.copyTo(destination, overwrite = true)
-            android.media.MediaScannerConnection.scanFile(
-                context,
-                arrayOf(destination.absolutePath),
-                arrayOf(mimeType),
-                null
+            copyFileToMediaStore(
+                context = context,
+                collection = MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY),
+                relativePath = relativePath,
+                source = source,
+                mimeType = mimeType,
+                fileName = fileName
             )
-            SavedMedia(Uri.fromFile(destination), fileName, mimeType)
+        } else {
+            copyFileLegacy(
+                context = context,
+                source = source,
+                mimeType = mimeType,
+                fileName = fileName,
+                publicDir = if (asRingtone) Environment.DIRECTORY_RINGTONES else Environment.DIRECTORY_MUSIC,
+                subDir = if (asRingtone) null else "Tools"
+            )
         }
     }
 
@@ -269,6 +301,59 @@ object MediaStoreSaver {
         } catch (e: Exception) {
             saveToAppStorage(context, fileName, mimeType) { it.write(bytes) }
         }
+    }
+
+    private fun copyFileToMediaStore(
+        context: Context,
+        collection: Uri,
+        relativePath: String,
+        source: File,
+        mimeType: String,
+        fileName: String
+    ): SavedMedia {
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
+            put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
+            put(MediaStore.MediaColumns.RELATIVE_PATH, relativePath)
+            put(MediaStore.MediaColumns.IS_PENDING, 1)
+        }
+        val resolver = context.contentResolver
+        val uri = resolver.insert(collection, values)
+            ?: error("MediaStore refused to create $fileName")
+        try {
+            resolver.openOutputStream(uri)?.use { out ->
+                source.inputStream().use { it.copyTo(out) }
+            } ?: error("Cannot open output stream")
+            values.clear()
+            values.put(MediaStore.MediaColumns.IS_PENDING, 0)
+            resolver.update(uri, values, null, null)
+        } catch (e: Exception) {
+            resolver.delete(uri, null, null)
+            throw e
+        }
+        return SavedMedia(uri, fileName, mimeType)
+    }
+
+    private fun copyFileLegacy(
+        context: Context,
+        source: File,
+        mimeType: String,
+        fileName: String,
+        publicDir: String,
+        subDir: String?
+    ): SavedMedia {
+        val base = Environment.getExternalStoragePublicDirectory(publicDir)
+        val dir = if (subDir != null) File(base, subDir) else base
+        if (!dir.exists() && !dir.mkdirs()) error("Cannot create ${dir.absolutePath}")
+        val destination = File(dir, fileName)
+        source.copyTo(destination, overwrite = true)
+        MediaScannerConnection.scanFile(
+            context,
+            arrayOf(destination.absolutePath),
+            arrayOf(mimeType),
+            null
+        )
+        return SavedMedia(Uri.fromFile(destination), fileName, mimeType)
     }
 
     private fun saveToAppStorage(

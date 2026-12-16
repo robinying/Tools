@@ -13,13 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Collections
-import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.PhotoCamera
-import androidx.compose.material.icons.filled.PhotoLibrary
-import androidx.compose.material.icons.filled.TextFields
-import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -42,6 +36,7 @@ import com.robin.tools.core.ui.FeatureCard
 import com.robin.tools.core.ui.StudioSectionHeader
 import com.robin.tools.core.ui.ToolsTopAppBar
 import com.robin.tools.feature.camera.R
+import com.robin.tools.core.ui.AppIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -104,7 +99,7 @@ fun CameraMainScreen(
                 contentAlignment = Alignment.Center
             ) {
                 EmptyState(
-                    icon = Icons.Default.Videocam,
+                    icon = AppIcons.Videocam,
                     title = stringResource(R.string.camera_permission_title),
                     description = stringResource(R.string.camera_permission_desc),
                     actionLabel = stringResource(R.string.grant_permission),
@@ -130,14 +125,14 @@ fun CameraMainScreen(
                 FeatureCard(
                     title = stringResource(R.string.camera_photo_title),
                     description = stringResource(R.string.camera_photo_desc),
-                    icon = Icons.Default.PhotoCamera,
+                    icon = AppIcons.PhotoCamera,
                     onClick = onPhoto,
                     accent = MaterialTheme.colorScheme.tertiary
                 )
                 FeatureCard(
                     title = stringResource(R.string.camera_record_title),
                     description = stringResource(R.string.camera_record_desc),
-                    icon = Icons.Default.Videocam,
+                    icon = AppIcons.Videocam,
                     onClick = onRecord,
                     accent = MaterialTheme.colorScheme.tertiary
                 )
@@ -158,14 +153,14 @@ fun CameraMainScreen(
                 FeatureCard(
                     title = stringResource(R.string.camera_trim_title),
                     description = stringResource(R.string.camera_trim_desc),
-                    icon = Icons.Default.ContentCut,
+                    icon = AppIcons.ContentCut,
                     onClick = onTrimVideo,
                     accent = MaterialTheme.colorScheme.primary
                 )
                 FeatureCard(
                     title = stringResource(R.string.camera_cover_title),
                     description = stringResource(R.string.camera_cover_desc),
-                    icon = Icons.Default.Collections,
+                    icon = AppIcons.Collections,
                     onClick = onCoverSelect,
                     accent = MaterialTheme.colorScheme.primary
                 )
@@ -182,7 +177,7 @@ fun CameraMainScreen(
                     FeatureCard(
                         title = stringResource(R.string.camera_text_to_video_title),
                         description = stringResource(R.string.camera_text_to_video_desc),
-                        icon = Icons.Default.TextFields,
+                        icon = AppIcons.TextFields,
                         onClick = onTextToVideo,
                         accent = MaterialTheme.colorScheme.secondary
                     )
@@ -191,7 +186,7 @@ fun CameraMainScreen(
                     FeatureCard(
                         title = stringResource(R.string.camera_slideshow_title),
                         description = stringResource(R.string.camera_slideshow_desc),
-                        icon = Icons.Default.PhotoLibrary,
+                        icon = AppIcons.PhotoLibrary,
                         onClick = onSlideshow,
                         accent = MaterialTheme.colorScheme.secondary
                     )

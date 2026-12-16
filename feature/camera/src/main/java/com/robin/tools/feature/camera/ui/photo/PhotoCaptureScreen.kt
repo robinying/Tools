@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.SwitchCamera
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.Icon
@@ -38,13 +37,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.robin.tools.core.media.MediaStoreSaver
 import com.robin.tools.feature.camera.R
 import com.robin.tools.feature.camera.opengl.CameraGlSurfaceView
-import com.robin.tools.feature.camera.storage.GallerySaver
 import com.robin.tools.feature.camera.ui.common.CameraGridOverlay
 import com.robin.tools.feature.camera.ui.common.CameraGuideChips
 import com.robin.tools.feature.camera.ui.common.CameraLevelOverlay
 import com.robin.tools.feature.camera.ui.common.CameraPermissionGate
+import com.robin.tools.feature.camera.ui.common.CameraResolutionMenu
 import com.robin.tools.feature.camera.ui.common.rememberDeviceRollDegrees
 import com.robin.tools.core.ui.TextOptionChip
 import com.robin.tools.feature.camera.ui.record.FilterSwipeSelector
@@ -52,8 +52,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
-import java.io.FileOutputStream
+import com.robin.tools.core.ui.AppIcons
 
 @Composable
 fun PhotoCaptureScreen(
@@ -153,6 +152,13 @@ private fun PhotoCaptureScreenContent(
                 )
             }
             Spacer(modifier = Modifier.weight(1f))
+            CameraResolutionMenu(
+                current = uiState.resolution,
+                supported = uiState.supportedResolutions,
+                enabled = !uiState.isSwitching && !capturing && !countingDown,
+                onSelect = { viewModel.setResolution(it) }
+            )
+            Spacer(modifier = Modifier.weight(1f))
             IconButton(
                 onClick = { viewModel.switchCamera() },
                 enabled = !uiState.isSwitching && !capturing,
@@ -161,7 +167,7 @@ private fun PhotoCaptureScreenContent(
                     .background(Color.Black.copy(alpha = 0.45f))
             ) {
                 Icon(
-                    Icons.Default.SwitchCamera,
+                    AppIcons.SwitchCamera,
                     contentDescription = stringResource(R.string.record_flip_camera),
                     tint = Color.White
                 )
@@ -306,16 +312,18 @@ private fun ToastMsg(context: android.content.Context, ok: Boolean) {
 
 private fun savePhoto(context: android.content.Context, bitmap: Bitmap): Boolean {
     return try {
-        val dir = File(context.cacheDir, "camera_photo").apply { mkdirs() }
-        val file = File(dir, "photo_${System.currentTimeMillis()}.jpg")
-        FileOutputStream(file).use { out ->
-            bitmap.compress(Bitmap.CompressFormat.JPEG, 92, out)
-        }
-        if (!bitmap.isRecycled) bitmap.recycle()
-        val uri = GallerySaver.saveImage(context, file)
-        file.delete()
-        uri != null
+        val result = MediaStoreSaver.saveImage(
+            context = context,
+            bitmap = bitmap,
+            format = Bitmap.CompressFormat.JPEG,
+            mimeType = "image/jpeg",
+            fileName = "photo_${System.currentTimeMillis()}.jpg",
+            quality = 92
+        )
+        result.isSuccess
     } catch (_: Exception) {
         false
+    } finally {
+        if (!bitmap.isRecycled) bitmap.recycle()
     }
 }

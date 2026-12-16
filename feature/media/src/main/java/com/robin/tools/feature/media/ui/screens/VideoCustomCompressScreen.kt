@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -52,6 +50,7 @@ import com.robin.tools.feature.media.ui.viewmodel.CompressionViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.robin.tools.core.ui.AppIcons
 
 private data class VideoInfo(val durationMs: Long, val width: Int, val height: Int)
 
@@ -137,7 +136,7 @@ fun VideoCustomCompressScreen(
 
             if (selectedUri == null) {
                 EmptyState(
-                    icon = Icons.Default.VideoLibrary,
+                    icon = AppIcons.VideoLibrary,
                     title = stringResource(R.string.video_custom_no_file),
                     actionLabel = stringResource(R.string.video_custom_select),
                     onAction = { picker.launch("video/*") }

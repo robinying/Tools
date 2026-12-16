@@ -3,9 +3,6 @@ package com.robin.tools.feature.storage.presentation
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DeleteSweep
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,6 +26,7 @@ import com.robin.tools.feature.storage.data.BenchmarkHistoryEntry
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.robin.tools.core.ui.AppIcons
 
 /**
  * 历史记录列表。
@@ -55,7 +53,7 @@ fun HistorySection(
 
     if (entries.isEmpty()) {
         EmptyState(
-            icon = Icons.Default.History,
+            icon = AppIcons.History,
             title = stringResource(R.string.storage_history_empty_title),
             description = stringResource(R.string.storage_history_empty_desc)
         )
@@ -74,7 +72,7 @@ fun HistorySection(
         label = stringResource(R.string.storage_history_clear),
         onClick = { confirmClear = true },
         style = StudioActionStyle.DESTRUCTIVE,
-        icon = Icons.Default.DeleteSweep,
+        icon = AppIcons.DeleteSweep,
         // 图标不单独给描述：按钮本身已有文字标签，再给一次会让读屏把
         // "清空历史" 念两遍。
         iconContentDescription = null

@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -49,6 +47,7 @@ import com.robin.tools.core.ui.ToolsTopAppBar
 import com.robin.tools.feature.face.R
 import com.robin.tools.feature.face.data.IdPhotoBackground
 import com.robin.tools.feature.face.data.IdPhotoSize
+import com.robin.tools.core.ui.AppIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -111,7 +110,7 @@ fun IdPhotoScreen(
 
             if (state.sourceUri == null) {
                 EmptyState(
-                    icon = Icons.Default.Badge,
+                    icon = AppIcons.Badge,
                     title = stringResource(R.string.id_photo_empty_title),
                     description = stringResource(R.string.id_photo_empty_desc),
                     actionLabel = stringResource(R.string.face_compare_select_photo),

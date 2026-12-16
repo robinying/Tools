@@ -20,10 +20,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -70,6 +66,7 @@ import com.robin.tools.feature.lightlux.data.ChartDataPoint
 import com.robin.tools.feature.lightlux.data.ChartWindow
 import com.robin.tools.feature.lightlux.data.LuxScene
 import com.robin.tools.feature.lightlux.data.MainViewModel
+import com.robin.tools.core.ui.AppIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -131,7 +128,7 @@ fun LightMeterScreen(
                 actions = {
                     IconButton(onClick = onNavigateToSnapshots) {
                         Icon(
-                            Icons.Default.History,
+                            AppIcons.History,
                             contentDescription = stringResource(R.string.history)
                         )
                     }
@@ -148,7 +145,7 @@ fun LightMeterScreen(
                 contentAlignment = Alignment.Center
             ) {
                 EmptyState(
-                    icon = Icons.Default.LightMode,
+                    icon = AppIcons.LightMode,
                     title = stringResource(R.string.sensor_missing_title),
                     description = stringResource(R.string.sensor_missing_desc)
                 )
@@ -243,7 +240,7 @@ fun LightMeterScreen(
                         viewModel.saveSnapshot(note)
                         note = ""
                     },
-                    icon = Icons.Default.Save,
+                    icon = AppIcons.Save,
                     iconContentDescription = stringResource(R.string.save_snapshot)
                 )
             }

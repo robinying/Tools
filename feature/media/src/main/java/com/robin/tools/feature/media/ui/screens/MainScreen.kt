@@ -8,19 +8,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.CallMerge
-import androidx.compose.material.icons.automirrored.filled.VolumeOff
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.AudioFile
-import androidx.compose.material.icons.filled.Crop
-import androidx.compose.material.icons.filled.FilterAlt
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Replay
-import androidx.compose.material.icons.filled.Slideshow
-import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.Transform
-import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -37,6 +24,7 @@ import com.robin.tools.core.ui.StudioSectionHeader
 import com.robin.tools.core.ui.ToolsTopAppBar
 import com.robin.tools.feature.media.R
 import com.robin.tools.feature.media.utils.FileUtils
+import com.robin.tools.core.ui.AppIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -85,25 +73,25 @@ fun MainScreen(
             FeatureCard(
                 title = context.getString(R.string.video_compress),
                 description = context.getString(R.string.video_compress_desc),
-                icon = Icons.Default.VideoLibrary,
+                icon = AppIcons.VideoLibrary,
                 onClick = onVideoCompressClick
             )
             FeatureCard(
                 title = context.getString(R.string.image_compress),
                 description = context.getString(R.string.image_compress_desc),
-                icon = Icons.Default.Image,
+                icon = AppIcons.Image,
                 onClick = onImageCompressClick
             )
             FeatureCard(
                 title = context.getString(R.string.video_to_gif),
                 description = context.getString(R.string.video_to_gif_desc),
-                icon = Icons.Default.Slideshow,
+                icon = AppIcons.Slideshow,
                 onClick = onGifConvertClick
             )
             FeatureCard(
                 title = context.getString(R.string.transcode_mp4),
                 description = context.getString(R.string.transcode_mp4_desc),
-                icon = Icons.Default.Transform,
+                icon = AppIcons.Transform,
                 onClick = onTranscodeClick
             )
 
@@ -117,49 +105,49 @@ fun MainScreen(
             FeatureCard(
                 title = context.getString(R.string.speed_change),
                 description = context.getString(R.string.speed_change_desc),
-                icon = Icons.Default.Speed,
+                icon = AppIcons.Speed,
                 onClick = onSpeedClick,
                 accent = MaterialTheme.colorScheme.tertiary
             )
             FeatureCard(
                 title = context.getString(R.string.reverse_video),
                 description = context.getString(R.string.reverse_video_desc),
-                icon = Icons.Default.Replay,
+                icon = AppIcons.Replay,
                 onClick = onReverseClick,
                 accent = MaterialTheme.colorScheme.tertiary
             )
             FeatureCard(
                 title = context.getString(R.string.concat_video),
                 description = context.getString(R.string.concat_video_desc),
-                icon = Icons.AutoMirrored.Filled.CallMerge,
+                icon = AppIcons.CallMerge,
                 onClick = onConcatClick,
                 accent = MaterialTheme.colorScheme.tertiary
             )
             FeatureCard(
                 title = context.getString(R.string.crop_aspect),
                 description = context.getString(R.string.crop_aspect_desc),
-                icon = Icons.Default.Crop,
+                icon = AppIcons.Crop,
                 onClick = onCropClick,
                 accent = MaterialTheme.colorScheme.tertiary
             )
             FeatureCard(
                 title = context.getString(R.string.extract_audio),
                 description = context.getString(R.string.extract_audio_desc),
-                icon = Icons.Default.AudioFile,
+                icon = AppIcons.AudioFile,
                 onClick = onExtractAudioClick,
                 accent = MaterialTheme.colorScheme.tertiary
             )
             FeatureCard(
                 title = context.getString(R.string.strip_audio),
                 description = context.getString(R.string.strip_audio_desc),
-                icon = Icons.AutoMirrored.Filled.VolumeOff,
+                icon = AppIcons.VolumeOff,
                 onClick = onStripAudioClick,
                 accent = MaterialTheme.colorScheme.tertiary
             )
             FeatureCard(
                 title = context.getString(R.string.volume_fade),
                 description = context.getString(R.string.volume_fade_desc),
-                icon = Icons.AutoMirrored.Filled.VolumeUp,
+                icon = AppIcons.VolumeUp,
                 onClick = onVolumeFadeClick,
                 accent = MaterialTheme.colorScheme.tertiary
             )
@@ -174,7 +162,7 @@ fun MainScreen(
             FeatureCard(
                 title = context.getString(R.string.image_filter),
                 description = context.getString(R.string.image_filter_desc),
-                icon = Icons.Default.FilterAlt,
+                icon = AppIcons.FilterAlt,
                 onClick = onFilterClick,
                 accent = MaterialTheme.colorScheme.secondary
             )

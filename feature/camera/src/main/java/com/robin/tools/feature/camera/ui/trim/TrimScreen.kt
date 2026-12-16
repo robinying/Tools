@@ -32,6 +32,7 @@ import com.robin.tools.core.ui.ToolsTopAppBar
 import com.robin.tools.feature.camera.R
 import com.robin.tools.feature.camera.storage.CameraFileManager
 import java.io.File
+import com.robin.tools.core.ui.AppIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -117,7 +118,7 @@ fun TrimScreen(
                         modifier = Modifier.align(Alignment.Center).size(56.dp)
                     ) {
                         Icon(
-                            if (uiState.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                            if (uiState.isPlaying) AppIcons.Pause else Icons.Default.PlayArrow,
                             "Play",
                             tint = MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.size(48.dp)

@@ -17,8 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DocumentScanner
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -47,6 +45,7 @@ import com.robin.tools.core.ui.StudioSurface
 import com.robin.tools.core.ui.StudioSurfaceTone
 import com.robin.tools.core.ui.ToolsTopAppBar
 import com.robin.tools.feature.toolkit.R
+import com.robin.tools.core.ui.AppIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -105,7 +104,7 @@ fun OcrToolScreen(
 
             if (state.sourceUri == null) {
                 EmptyState(
-                    icon = Icons.Default.DocumentScanner,
+                    icon = AppIcons.DocumentScanner,
                     title = stringResource(R.string.ocr_pick_title),
                     description = stringResource(R.string.ocr_pick_desc),
                     actionLabel = stringResource(R.string.toolkit_select_image),

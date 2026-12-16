@@ -16,9 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -50,6 +47,7 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.robin.tools.core.ui.AppIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -95,7 +93,7 @@ internal fun TaskHistoryContent(
     ) {
         if (entries.isEmpty()) {
             EmptyState(
-                icon = Icons.Default.History,
+                icon = AppIcons.History,
                 title = stringResource(R.string.history_empty_title),
                 description = stringResource(R.string.history_empty_desc)
             )
@@ -112,7 +110,7 @@ internal fun TaskHistoryContent(
                 label = stringResource(R.string.history_clear),
                 onClick = viewModel::clear,
                 style = StudioActionStyle.DESTRUCTIVE,
-                icon = Icons.Default.DeleteOutline
+                icon = AppIcons.DeleteOutline
             )
         }
         Spacer(Modifier.height(Dimension.lg))
@@ -189,7 +187,7 @@ private fun HistoryCard(
                     label = stringResource(R.string.history_open),
                     onClick = onOpen,
                     style = StudioActionStyle.SECONDARY,
-                    icon = Icons.Default.OpenInNew,
+                    icon = AppIcons.OpenInNew,
                     modifier = Modifier.weight(1f)
                 )
                 StudioActionButton(

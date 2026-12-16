@@ -21,9 +21,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddAPhoto
-import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -65,6 +62,7 @@ import com.robin.tools.core.ui.ToolsTopAppBar
 import com.robin.tools.feature.face.R
 import com.robin.tools.feature.face.data.CompareResult
 import com.robin.tools.feature.face.data.SimilarityLevel
+import com.robin.tools.core.ui.AppIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -211,7 +209,7 @@ private fun ImageSelectionRow(
             modifier = Modifier.padding(horizontal = 4.dp)
         ) {
             Icon(
-                Icons.Default.SwapHoriz,
+                AppIcons.SwapHoriz,
                 contentDescription = stringResource(R.string.face_compare_swap),
                 modifier = Modifier.size(28.dp),
                 tint = MaterialTheme.colorScheme.primary
@@ -273,7 +271,7 @@ private fun ImageSelectorCard(
                 } else {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(
-                            Icons.Default.AddAPhoto,
+                            AppIcons.AddAPhoto,
                             contentDescription = null,
                             modifier = Modifier.size(32.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant

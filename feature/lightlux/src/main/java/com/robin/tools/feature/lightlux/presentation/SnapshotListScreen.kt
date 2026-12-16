@@ -5,7 +5,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -26,6 +25,7 @@ import com.robin.tools.feature.lightlux.data.SnapshotListViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.robin.tools.core.ui.AppIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,7 +62,7 @@ fun SnapshotListScreen(
                 contentAlignment = Alignment.Center
             ) {
                 EmptyState(
-                    icon = Icons.Default.History,
+                    icon = AppIcons.History,
                     title = stringResource(R.string.no_snapshots_yet),
                     modifier = Modifier.padding(horizontal = Dimension.pageHorizontal)
                 )

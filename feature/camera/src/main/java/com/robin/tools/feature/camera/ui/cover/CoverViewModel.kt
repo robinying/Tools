@@ -5,8 +5,8 @@ import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.robin.tools.core.media.MediaStoreSaver
 import com.robin.tools.feature.camera.storage.CameraFileManager
-import com.robin.tools.feature.camera.storage.GallerySaver
 import com.robin.tools.feature.camera.storage.VideoPathResolver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -99,22 +99,25 @@ class CoverViewModel : ViewModel() {
         val bmp = _uiState.value.selectedBitmap ?: return
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val outputDir = CameraFileManager(context).outputDir
-                val file = File(outputDir, "cover_${System.currentTimeMillis()}.jpg")
-                FileOutputStream(file).use { out ->
-                    bmp.compress(Bitmap.CompressFormat.JPEG, 90, out)
+                val fileName = "cover_${System.currentTimeMillis()}.jpg"
+                val galleryResult = MediaStoreSaver.saveImage(
+                    context = context,
+                    bitmap = bmp,
+                    format = Bitmap.CompressFormat.JPEG,
+                    mimeType = "image/jpeg",
+                    fileName = fileName,
+                    quality = 90
+                )
+                val savedLocation = galleryResult.getOrNull()?.uri?.toString() ?: run {
+                    val file = File(CameraFileManager(context).outputDir, fileName)
+                    FileOutputStream(file).use { out ->
+                        bmp.compress(Bitmap.CompressFormat.JPEG, 90, out)
+                    }
+                    if (file.exists() && file.length() > 0) file.absolutePath else null
                 }
-                val fileWritten = file.exists() && file.length() > 0
-                if (!fileWritten) {
+                if (savedLocation == null) {
                     _uiState.update { it.copy(saved = false, error = "Save failed") }
                     return@launch
-                }
-                val galleryUri = GallerySaver.saveImage(context, file)
-                val savedLocation = if (galleryUri != null) {
-                    file.delete()
-                    galleryUri.toString()
-                } else {
-                    file.absolutePath
                 }
                 _uiState.update { it.copy(saved = true, error = null) }
                 launch(Dispatchers.Main) { onSaved(savedLocation) }

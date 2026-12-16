@@ -18,8 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.QrCode
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -53,6 +51,7 @@ import com.robin.tools.core.ui.StudioSurface
 import com.robin.tools.core.ui.StudioSurfaceTone
 import com.robin.tools.core.ui.ToolsTopAppBar
 import com.robin.tools.feature.toolkit.R
+import com.robin.tools.core.ui.AppIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -216,7 +215,7 @@ private fun DecodeSection(
 ) {
     if (state.scannedUri == null) {
         EmptyState(
-            icon = Icons.Default.QrCode,
+            icon = AppIcons.QrCode,
             title = stringResource(R.string.qr_no_result),
             description = stringResource(R.string.qr_decode_hint),
             actionLabel = stringResource(R.string.toolkit_select_image),

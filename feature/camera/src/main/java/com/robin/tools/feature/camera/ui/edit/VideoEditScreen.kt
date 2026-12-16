@@ -45,6 +45,7 @@ import com.robin.tools.feature.camera.filter.FilterType
 import com.robin.tools.feature.camera.filter.stringRes
 import com.robin.tools.feature.camera.storage.CameraFileManager
 import java.io.File
+import com.robin.tools.core.ui.AppIcons
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -280,7 +281,7 @@ fun VideoEditScreen(
                         modifier = Modifier.align(Alignment.Center).size(56.dp)
                     ) {
                         Icon(
-                            if (uiState.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
+                            if (uiState.isPlaying) AppIcons.Pause else Icons.Default.PlayArrow,
                             "Play", tint = MaterialTheme.colorScheme.onBackground, modifier = Modifier.size(48.dp)
                         )
                     }
@@ -307,13 +308,13 @@ fun VideoEditScreen(
                 ) {
                     IconButton(onClick = { showWatermarkDialog = true }) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(Icons.Default.TextFields, "Watermark")
+                            Icon(AppIcons.TextFields, "Watermark")
                             Text(stringResource(R.string.edit_watermark), style = MaterialTheme.typography.labelSmall)
                         }
                     }
                     IconButton(onClick = { stickerPicker.launch("image/*") }) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(Icons.Default.EmojiEmotions, stringResource(R.string.edit_sticker))
+                            Icon(AppIcons.EmojiEmotions, stringResource(R.string.edit_sticker))
                             Text(stringResource(R.string.edit_sticker), style = MaterialTheme.typography.labelSmall)
                         }
                     }
@@ -324,7 +325,7 @@ fun VideoEditScreen(
                         showSubtitleDialog = true
                     }) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(Icons.Default.ClosedCaption, stringResource(R.string.edit_subtitle))
+                            Icon(AppIcons.ClosedCaption, stringResource(R.string.edit_subtitle))
                             Text(
                                 stringResource(R.string.edit_subtitle),
                                 style = MaterialTheme.typography.labelSmall
